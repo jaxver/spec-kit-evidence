@@ -4,7 +4,7 @@ scripts:
   sh: scripts/check.sh
 ---
 
-# spectrace — is the mapping real?
+# evidence — is the mapping real?
 
 Answers one question about `specs/<feature>/trace.yaml`: does every selector in
 it name something that actually exists?
@@ -47,9 +47,9 @@ $ARGUMENTS
 - Read-only: this command is reachable from the `before_implement` hook, so it
   must never write.
 - A feature with no `trace.yaml` fails. That is deliberate: silence would read
-  as coverage. The remedy is to run `/speckit.spectrace.propose`, review the
+  as coverage. The remedy is to run `/speckit.evidence.propose`, review the
   candidate, and commit it.
-- Collection needs the suites configured; without a `spec-trace.suites.yaml`
+- Collection needs the suites configured; without a `spec-evidence.suites.yaml`
   the default suite is the repo-root pytest run. A selector belonging to
   another suite may then read as unresolvable — that is a configuration gap,
   not a mapping defect, and the `kind: pytest` unresolved message will say so.

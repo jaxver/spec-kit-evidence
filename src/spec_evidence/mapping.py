@@ -13,7 +13,7 @@ from typing import Any
 
 import yaml
 
-from spec_trace.parser import is_valid_requirement_id
+from spec_evidence.parser import is_valid_requirement_id
 
 VERIFICATION_KINDS = frozenset({"pytest", "xunit", "validator", "uijourney", "manual"})
 

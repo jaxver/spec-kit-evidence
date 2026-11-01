@@ -1,4 +1,4 @@
-# spec-trace example
+# spec-evidence example
 
 A small synthetic feature that the top-level README quickstart runs against. Nothing
 here comes from a real project.
@@ -13,5 +13,5 @@ here comes from a real project.
 Run from the repository root:
 
 ```bash
-spec-trace --repo-root examples check 001-widget-api
+spec-evidence --repo-root examples check 001-widget-api
 ```

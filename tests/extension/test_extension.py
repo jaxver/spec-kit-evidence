@@ -1,4 +1,4 @@
-"""Contract tests for the spectrace Spec Kit extension manifest.
+"""Contract tests for the evidence Spec Kit extension manifest.
 
 `extension.yml` is the installation contract `specify extension add` reads.
 These tests dogfood it against Spec Kit's documented schema: id/version/command
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "extension.yml"
 
 ID_RE = re.compile(r"^[a-z0-9-]+$")
@@ -35,7 +35,7 @@ VALID_EVENTS = {
     )
 }
 # Commands that must never write, because a mandatory hook can reach them.
-READ_ONLY_HOOK_COMMANDS = {"speckit.spectrace.identities", "speckit.spectrace.check"}
+READ_ONLY_HOOK_COMMANDS = {"speckit.evidence.identities", "speckit.evidence.check"}
 
 
 def _manifest() -> dict:
@@ -83,7 +83,7 @@ def test_writing_command_is_never_reachable_from_a_mandatory_hook():
     offering it from a hook safe.
     """
     for event, spec in _manifest()["hooks"].items():
-        if spec["command"] == "speckit.spectrace.propose":
+        if spec["command"] == "speckit.evidence.propose":
             assert spec.get("optional") is True, (
                 f"hook {event} makes the writing command mandatory"
             )
@@ -103,8 +103,8 @@ def test_read_only_hooks_are_marked_mandatory_not_optional():
 def test_enforcement_hooks_land_on_the_documented_events():
     """Identities after tasks, check before implement — the two early gates."""
     hooks = _manifest()["hooks"]
-    assert hooks["after_tasks"]["command"] == "speckit.spectrace.identities"
-    assert hooks["before_implement"]["command"] == "speckit.spectrace.check"
+    assert hooks["after_tasks"]["command"] == "speckit.evidence.identities"
+    assert hooks["before_implement"]["command"] == "speckit.evidence.check"
 
 
 def test_command_scripts_are_executable_and_exist():

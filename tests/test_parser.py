@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from spec_trace.parser import parse_requirements
+from spec_evidence.parser import parse_requirements
 
 FIXTURE = Path(__file__).parent / "fixtures" / "spec-forms.md"
 

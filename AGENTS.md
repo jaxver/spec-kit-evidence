@@ -1,4 +1,4 @@
-# AGENTS.md — spec-trace
+# AGENTS.md — spec-evidence
 
 ## Project
 
@@ -16,20 +16,20 @@ Design contract: `README.md` and `DESIGN.md`. Read both before changing behaviou
 ## Setup
 
 ```bash
-cd spec-trace
+cd spec-evidence
 python3 -m venv .venv        # Python 3.11 or later
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m pytest -q
 .venv/bin/ruff check .
 ```
 
-Console script: `.venv/bin/spec-trace` (`check`, `report`, `identities`, `propose`).
+Console script: `.venv/bin/spec-evidence` (`check`, `report`, `identities`, `propose`).
 
 ## Layout
 
-- `src/spec_trace/`: parser, mapping, check, report, identities, propose, states, suites, cli.
+- `src/spec_evidence/`: parser, mapping, check, report, identities, propose, states, suites, cli.
 - `tests/`: unit and contract tests. `tests/fixtures/` holds synthetic spec fixtures.
 - `examples/`: synthetic feature `001-widget-api`, used by the README quickstart and `tests/test_example.py`. Its artifacts stay tracked; the root `/artifacts/` is ignored.
-- `extensions/spectrace/`: Spec Kit extension. Shell wrappers around the CLI, manifest, command docs, and its own tests.
+- ``: Spec Kit extension. Shell wrappers around the CLI, manifest, command docs, and its own tests.
 
-`pytest` with no arguments runs both `tests/` and `extensions/spectrace/tests/`.
+`pytest` with no arguments runs both `tests/` and `tests/`.

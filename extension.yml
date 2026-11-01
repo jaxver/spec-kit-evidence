@@ -1,22 +1,24 @@
-# spectrace — Spec Kit extension manifest (schema v1).
+# Spec Evidence — Spec Kit extension manifest (schema v1).
 #
 # Requirement-to-evidence traceability for the spec-driven loop: does every
 # requirement have executable verification, and does that verification still
 # answer for the code under review?
 #
-# Install verified against Spec Kit 1.1.3 (1.2.x is refused by the bound below). The loader's manifest contract
+# Install verified against Spec Kit 1.2.3 (see README). The loader's manifest contract
 # (specify_cli.extensions.ExtensionManifest) requires schema_version,
 # extension, requires, and provides; validates the id pattern, the
 # `speckit.<id>.<command>` naming rule, and that hooks name declared commands.
 schema_version: "1.0"
 
 extension:
-  id: "spectrace"
-  name: "spectrace — requirement-to-evidence traceability"
+  id: "evidence"
+  name: "Spec Evidence"
   version: "0.1.0"
   description: "Checks that specs carry keyed requirements, that every trace mapping resolves to a real test, and proposes a candidate mapping from the feature's own docs."
   author: "jaxver"
   license: "MIT"
+  repository: "https://github.com/jaxver/spec-kit-evidence"
+  homepage: "https://github.com/jaxver/spec-kit-evidence"
   category: "process"
   # `read-write`, and that is the honest answer rather than the majority case:
   # `identities` and `check` only read, but `propose --write` writes the
@@ -24,30 +26,30 @@ extension:
   effect: "read-write"
 
 requires:
-  speckit_version: ">=0.13.0,<1.2.0"
+  speckit_version: ">=1.1.3"
   tools:
-    # The CLI this extension drives. Resolved by scripts/spectrace-lib.sh in a
-    # fixed documented order (SPECTRACE_CLI, then PATH, then the dev checkout);
+    # The CLI this extension drives. Resolved by scripts/evidence-lib.sh in a
+    # fixed documented order (SPEC_EVIDENCE_CLI, then PATH, then the dev checkout);
     # a missing CLI is reported, never fetched.
-    - name: "spec-trace"
+    - name: "spec-evidence"
       version: ">=0.1.0"
       required: true
 
 provides:
   commands:
-    - name: "speckit.spectrace.identities"
+    - name: "speckit.evidence.identities"
       file: "commands/identities.md"
       description: "Report whether a spec carries keyed requirements (FR-/SC-/US-AC) and whether every ID it references is defined. Read-only."
 
-    - name: "speckit.spectrace.check"
+    - name: "speckit.evidence.check"
       file: "commands/check.md"
       description: "Statically validate a feature's trace mapping: every requirement ID parses, every selector resolves to a real test or validator. Read-only."
 
-    - name: "speckit.spectrace.propose"
+    - name: "speckit.evidence.propose"
       file: "commands/propose.md"
       description: "Generate a candidate trace.yaml from requirement IDs and test references colocated in the feature docs. Writes nothing unless asked."
 
-    - name: "speckit.spectrace.report"
+    - name: "speckit.evidence.report"
       file: "commands/report.md"
       description: "Merge a trace mapping with CI result artifacts into per-requirement evidence states, downgrading evidence from an earlier commit to STALE. Read-only."
 
@@ -72,21 +74,21 @@ provides:
 # cannot clobber a reviewed file.
 hooks:
   after_tasks:
-    command: "speckit.spectrace.identities"
+    command: "speckit.evidence.identities"
     optional: false
     prompt: "Check this spec carries keyed requirements before implementation?"
     description: "Report requirements with no identity, and references to IDs defined nowhere."
     condition: null
 
   before_implement:
-    command: "speckit.spectrace.check"
+    command: "speckit.evidence.check"
     optional: false
     prompt: "Check the trace mapping resolves before implementation?"
     description: "Statically validate that every mapped selector names a real test."
     condition: null
 
   after_implement:
-    command: "speckit.spectrace.propose"
+    command: "speckit.evidence.propose"
     optional: true
     prompt: "Propose a trace mapping from this feature's docs?"
     description: "Offer a candidate trace.yaml; never overwrites a reviewed mapping."

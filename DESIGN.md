@@ -1,4 +1,4 @@
-# spec-trace design notes
+# spec-evidence design notes
 
 Companion to README.md. Records the contract the implementation follows.
 

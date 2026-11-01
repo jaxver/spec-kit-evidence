@@ -1,5 +1,5 @@
 #!/bin/sh
-# speckit.spectrace.propose — offer a candidate trace.yaml from the docs.
+# speckit.evidence.propose — offer a candidate trace.yaml from the docs.
 #
 # This is the `after_implement` hook target and the only command in this
 # extension that can write. Two guards make that safe to reach from a hook:
@@ -11,20 +11,20 @@
 set -eu
 # Locate the shared library without external tools: `dirname` lives on PATH,
 # and a hook surface must not break because PATH is minimal or broken.
-_spectrace_self_dir="${0%/*}"
-if [ "$_spectrace_self_dir" = "$0" ]; then
-	_spectrace_self_dir='.'
+_evidence_self_dir="${0%/*}"
+if [ "$_evidence_self_dir" = "$0" ]; then
+	_evidence_self_dir='.'
 fi
-. "$(CDPATH='' cd -- "$_spectrace_self_dir" && pwd)/spectrace-lib.sh"
+. "$(CDPATH='' cd -- "$_evidence_self_dir" && pwd)/evidence-lib.sh"
 
-_repo="$(spectrace_repo_root)"
+_repo="$(evidence_repo_root)"
 
 _write=''
 _force=''
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 	--write)
-		[ "$#" -ge 2 ] || spectrace_fail "--write needs a path" "$SPECTRACE_EXIT_USAGE"
+		[ "$#" -ge 2 ] || evidence_fail "--write needs a path" "$SPEC_EVIDENCE_EXIT_USAGE"
 		_write="$2"
 		shift 2
 		;;
@@ -43,27 +43,27 @@ while [ "$#" -gt 0 ]; do
 done
 
 # shellcheck disable=SC2046  # word-splitting a newline list is the intent
-set -- $(spectrace_features "$@")
+set -- $(evidence_features "$@")
 [ "$#" -gt 0 ] ||
-	spectrace_fail "no feature to propose for"
+	evidence_fail "no feature to propose for"
 
 [ "$#" -eq 1 ] ||
-	spectrace_fail "propose takes exactly one feature, got $#" "$SPECTRACE_EXIT_USAGE"
+	evidence_fail "propose takes exactly one feature, got $#" "$SPEC_EVIDENCE_EXIT_USAGE"
 
-_suites="$(spectrace_suites_arg)"
+_suites="$(evidence_suites_arg)"
 
 # Build the argument list explicitly: --force only ever accompanies --write.
 if [ -n "$_write" ]; then
 	# shellcheck disable=SC2086
 	if [ -n "$_suites" ]; then
-		spectrace_cli --repo-root "$_repo" propose "$1" --write "$_write" $_force --suites "$_suites"
+		evidence_cli --repo-root "$_repo" propose "$1" --write "$_write" $_force --suites "$_suites"
 	else
-		spectrace_cli --repo-root "$_repo" propose "$1" --write "$_write" $_force
+		evidence_cli --repo-root "$_repo" propose "$1" --write "$_write" $_force
 	fi
 else
 	if [ -n "$_suites" ]; then
-		spectrace_cli --repo-root "$_repo" propose "$1" --suites "$_suites"
+		evidence_cli --repo-root "$_repo" propose "$1" --suites "$_suites"
 	else
-		spectrace_cli --repo-root "$_repo" propose "$1"
+		evidence_cli --repo-root "$_repo" propose "$1"
 	fi
 fi

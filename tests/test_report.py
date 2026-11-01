@@ -3,7 +3,7 @@
 import subprocess
 from pathlib import Path
 
-from spec_trace.report import build_report
+from spec_evidence.report import build_report
 
 COMMIT = "cafe1234567890"
 OLDER = "beef9999999999"

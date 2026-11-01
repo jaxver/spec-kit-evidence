@@ -2,8 +2,8 @@
 
 import pytest
 
-from spec_trace.cli import main
-from spec_trace.report import build_report
+from spec_evidence.cli import main
+from spec_evidence.report import build_report
 
 COMMIT = "cafe1234567890"
 
@@ -70,12 +70,12 @@ def test_report_prints_states_and_exits_zero(repo, capsys):
 
 def test_report_with_suites_config(repo, monkeypatch):
     """Suite config: collection runs per suite recipe."""
-    import spec_trace.suites as suites_mod
+    import spec_evidence.suites as suites_mod
     monkeypatch.setattr(
         suites_mod, "collect_all",
         lambda root, suites: {"tests/test_demo.py::test_demo"},
     )
-    conf = repo / "spec-trace.suites.yaml"
+    conf = repo / "spec-evidence.suites.yaml"
     conf.write_text("suites:\n  backend:\n    paths: [tests]\n")
     report = build_report(repo, "demo", "abc123", artifacts_dir=repo / "empty",
                           suites_config=conf)
@@ -143,7 +143,7 @@ def test_propose_writes_candidate(tmp_path):
     text = out.read_text()
     assert "FR-001" in text
     assert "tests/test_demo.py::test_demo" in text
-    assert "spec-trace propose" in text
+    assert "spec-evidence propose" in text
 
 
 def test_propose_refuses_to_overwrite_a_reviewed_mapping(tmp_path, capsys):

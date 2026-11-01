@@ -1,4 +1,4 @@
-"""spec-trace command line: ``check``, ``report``, ``identities``, and ``propose``."""
+"""spec-evidence command line: ``check``, ``report``, ``identities``, and ``propose``."""
 
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ import argparse
 import sys
 from pathlib import Path
 
-from spec_trace.check import check_feature
-from spec_trace.identities import check_identities
-from spec_trace.report import DEFAULT_ARTIFACTS_DIR, build_report
+from spec_evidence.check import check_feature
+from spec_evidence.identities import check_identities
+from spec_evidence.report import DEFAULT_ARTIFACTS_DIR, build_report
 
 SUITES_HELP = "optional suite recipe YAML; without it, tests are collected from the repo root"
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="spec-trace")
+    parser = argparse.ArgumentParser(prog="spec-evidence")
     parser.add_argument("--repo-root", type=Path, default=Path("."))
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"summary: {trace.summary()}")
             return 0
         if args.command == "propose":
-            from spec_trace.propose import propose_mapping, render_proposal
+            from spec_evidence.propose import propose_mapping, render_proposal
 
             proposal = propose_mapping(
                 Path(args.repo_root), args.feature, suites=args.suites,

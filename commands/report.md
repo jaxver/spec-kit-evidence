@@ -4,7 +4,7 @@ scripts:
   sh: scripts/report.sh
 ---
 
-# spectrace — what is the evidence, really?
+# evidence — what is the evidence, really?
 
 Answers the question the whole tool exists for: *for each requirement, what does
 the evidence actually say — and does it still answer for this commit?*
@@ -51,7 +51,7 @@ $ARGUMENTS
 
 - Read-only, and never a hook target: it reports on artifacts CI produced, so
   it never needs to write.
-- Set the commit with `SPECTRACE_COMMIT` (default `HEAD`). Pinning to the SHA
+- Set the commit with `SPEC_EVIDENCE_COMMIT` (default `HEAD`). Pinning to the SHA
   CI ran against is what makes the STALE determination meaningful.
 - With no artifacts present, every automated verification reports `BLOCKED`
   (`no artifact for ...`), and manual-only requirements report `LINKED`. Nothing

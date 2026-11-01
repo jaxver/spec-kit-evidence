@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "scripts"
 
 
@@ -21,7 +21,7 @@ def _run(script: str, *args: str, cwd: Path, env: dict[str, str] | None = None):
     base = {
         k: v
         for k, v in os.environ.items()
-        if not k.startswith(("SPECTRACE_", "GIT_"))
+        if not k.startswith(("SPEC_EVIDENCE_", "GIT_"))
     }
     base["PATH"] = os.environ.get("PATH", "")
     if env:
@@ -57,15 +57,15 @@ def test_missing_cli_fails_loudly_naming_the_tool(repo: Path):
     """A missing dependency is reported, never a silent success."""
     result = _run("identities.sh", "001-demo", cwd=repo, env={"PATH": "/nonexistent"})
     assert result.returncode == 1
-    assert "spec-trace is not installed" in result.stderr
+    assert "spec-evidence is not installed" in result.stderr
 
 
-def test_spectrace_cli_must_be_executable(repo: Path):
+def test_evidence_cli_must_be_executable(repo: Path):
     result = _run(
         "identities.sh",
         "001-demo",
         cwd=repo,
-        env={"SPECTRACE_CLI": str(repo / "nope"), "PATH": "/nonexistent"},
+        env={"SPEC_EVIDENCE_CLI": str(repo / "nope"), "PATH": "/nonexistent"},
     )
     assert result.returncode == 1
     assert "nothing executable exists there" in result.stderr
@@ -77,7 +77,7 @@ def test_current_feature_falls_back_to_feature_json(repo: Path):
     fake.write_text('#!/bin/sh\nprintf \'args:%s\\n\' "$*"\n', encoding="utf-8")
     fake.chmod(0o755)
 
-    result = _run("identities.sh", cwd=repo, env={"SPECTRACE_CLI": str(fake)})
+    result = _run("identities.sh", cwd=repo, env={"SPEC_EVIDENCE_CLI": str(fake)})
 
     assert result.returncode == 0
     assert "001-demo" in result.stdout, result.stdout
@@ -89,7 +89,7 @@ def test_missing_feature_json_fails_rather_than_guessing(tmp_path: Path):
     fake.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     fake.chmod(0o755)
 
-    result = _run("identities.sh", cwd=tmp_path, env={"SPECTRACE_CLI": str(fake)})
+    result = _run("identities.sh", cwd=tmp_path, env={"SPEC_EVIDENCE_CLI": str(fake)})
 
     assert result.returncode == 1
     assert "does not exist to name the current one" in result.stderr
@@ -102,7 +102,7 @@ def test_propose_without_write_touches_nothing(repo: Path):
     fake.chmod(0o755)
     before = sorted(p.name for p in (repo / "specs" / "001-demo").iterdir())
 
-    result = _run("propose.sh", "001-demo", cwd=repo, env={"SPECTRACE_CLI": str(fake)})
+    result = _run("propose.sh", "001-demo", cwd=repo, env={"SPEC_EVIDENCE_CLI": str(fake)})
 
     assert result.returncode == 0
     assert "candidate" in result.stdout
@@ -123,7 +123,7 @@ def test_propose_forwards_write_and_force(repo: Path):
         "--force",
         "001-demo",
         cwd=repo,
-        env={"SPECTRACE_CLI": str(fake)},
+        env={"SPEC_EVIDENCE_CLI": str(fake)},
     )
 
     assert result.returncode == 0
@@ -135,22 +135,22 @@ def test_propose_rejects_more_than_one_feature(repo: Path):
     fake.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     fake.chmod(0o755)
 
-    result = _run("propose.sh", "001-demo", "002-other", cwd=repo, env={"SPECTRACE_CLI": str(fake)})
+    result = _run("propose.sh", "001-demo", "002-other", cwd=repo, env={"SPEC_EVIDENCE_CLI": str(fake)})
 
     assert result.returncode == 2
     assert "exactly one feature" in result.stderr
 
 
 def test_suites_config_is_passed_through_when_present(repo: Path):
-    (repo / "spec-trace.suites.yaml").write_text("suites: {}\n", encoding="utf-8")
+    (repo / "spec-evidence.suites.yaml").write_text("suites: {}\n", encoding="utf-8")
     fake = repo / "fake-cli"
     fake.write_text('#!/bin/sh\nprintf \'args:%s\\n\' "$*"\n', encoding="utf-8")
     fake.chmod(0o755)
 
-    result = _run("check.sh", "001-demo", cwd=repo, env={"SPECTRACE_CLI": str(fake)})
+    result = _run("check.sh", "001-demo", cwd=repo, env={"SPEC_EVIDENCE_CLI": str(fake)})
 
     assert result.returncode == 0
-    assert "--suites" in result.stdout and "spec-trace.suites.yaml" in result.stdout
+    assert "--suites" in result.stdout and "spec-evidence.suites.yaml" in result.stdout
 
 
 def test_suites_flag_omitted_when_no_config(tmp_path: Path):
@@ -159,7 +159,7 @@ def test_suites_flag_omitted_when_no_config(tmp_path: Path):
     fake.write_text('#!/bin/sh\nprintf \'args:%s\\n\' "$*"\n', encoding="utf-8")
     fake.chmod(0o755)
 
-    result = _run("check.sh", "001-demo", cwd=tmp_path, env={"SPECTRACE_CLI": str(fake)})
+    result = _run("check.sh", "001-demo", cwd=tmp_path, env={"SPEC_EVIDENCE_CLI": str(fake)})
 
     assert result.returncode == 0
     assert "--suites" not in result.stdout
@@ -170,13 +170,13 @@ def test_report_defaults_commit_to_head(repo: Path):
     fake.write_text('#!/bin/sh\nprintf \'args:%s\\n\' "$*"\n', encoding="utf-8")
     fake.chmod(0o755)
 
-    result = _run("report.sh", "001-demo", cwd=repo, env={"SPECTRACE_CLI": str(fake)})
+    result = _run("report.sh", "001-demo", cwd=repo, env={"SPEC_EVIDENCE_CLI": str(fake)})
 
     assert result.returncode == 0
     assert "--commit HEAD" in result.stdout
 
 
-def test_report_honours_spectrace_commit(repo: Path):
+def test_report_honours_evidence_commit(repo: Path):
     fake = repo / "fake-cli"
     fake.write_text('#!/bin/sh\nprintf \'args:%s\\n\' "$*"\n', encoding="utf-8")
     fake.chmod(0o755)
@@ -185,7 +185,7 @@ def test_report_honours_spectrace_commit(repo: Path):
         "report.sh",
         "001-demo",
         cwd=repo,
-        env={"SPECTRACE_CLI": str(fake), "SPECTRACE_COMMIT": "cafe1234567890"},
+        env={"SPEC_EVIDENCE_CLI": str(fake), "SPEC_EVIDENCE_COMMIT": "cafe1234567890"},
     )
 
     assert result.returncode == 0
@@ -198,6 +198,6 @@ def test_cli_exit_code_is_propagated_verbatim(repo: Path):
     fake.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
     fake.chmod(0o755)
 
-    result = _run("identities.sh", "001-demo", cwd=repo, env={"SPECTRACE_CLI": str(fake)})
+    result = _run("identities.sh", "001-demo", cwd=repo, env={"SPEC_EVIDENCE_CLI": str(fake)})
 
     assert result.returncode == 1

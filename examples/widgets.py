@@ -1,4 +1,4 @@
-"""In-memory widget catalogue: the code under test for the spec-trace example."""
+"""In-memory widget catalogue: the code under test for the spec-evidence example."""
 
 
 class Catalogue:

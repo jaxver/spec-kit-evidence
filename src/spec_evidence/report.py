@@ -34,14 +34,14 @@ from pathlib import Path
 
 import yaml
 
-from spec_trace.check import (
+from spec_evidence.check import (
     CollectPytest,
     resolve_verifications,
     xunit_selector_matches,
 )
-from spec_trace.mapping import RequirementMapping, load_mapping
-from spec_trace.parser import feature_dir, parse_requirements
-from spec_trace.states import EvidenceState
+from spec_evidence.mapping import RequirementMapping, load_mapping
+from spec_evidence.parser import feature_dir, parse_requirements
+from spec_evidence.states import EvidenceState
 
 DEFAULT_ARTIFACTS_DIR = Path("artifacts") / "evidence" / "test-results"
 

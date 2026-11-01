@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from spec_trace.mapping import MappingError, load_mapping
+from spec_evidence.mapping import MappingError, load_mapping
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

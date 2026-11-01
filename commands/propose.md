@@ -4,7 +4,7 @@ scripts:
   sh: scripts/propose.sh
 ---
 
-# spectrace — propose a mapping
+# evidence — propose a mapping
 
 Generates a candidate `specs/<feature>/trace.yaml` by harvesting one thing: **a
 line in the feature's own docs that cites a requirement ID and a test together.**
@@ -42,7 +42,7 @@ $ARGUMENTS
 3. Review what it produced before committing anything:
    - Each link is a *colocation in prose*, not proof of intent. The mapping is a
      claim about verification; only a human can confirm the claim.
-   - Run `/speckit.spectrace.check` on the candidate. Every selector must
+   - Run `/speckit.evidence.check` on the candidate. Every selector must
      resolve before the mapping is worth committing.
    - The `unlinked` list is the honest part of the output. Those requirements have
      no cited test. Decide per requirement: write the missing test, cite the

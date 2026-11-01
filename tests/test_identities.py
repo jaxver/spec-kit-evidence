@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from spec_trace.identities import check_identities
+from spec_evidence.identities import check_identities
 
 
 def make_repo(tmp_path: Path, specs: dict[str, str]) -> Path:

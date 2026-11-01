@@ -1,6 +1,6 @@
-"""Evidence-state contract tests: the invariants that make spec-trace honest."""
+"""Evidence-state contract tests: the invariants that make spec-evidence honest."""
 
-from spec_trace.states import EvidenceState
+from spec_evidence.states import EvidenceState
 
 
 def test_linked_is_never_passed():

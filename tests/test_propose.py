@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from spec_trace.propose import propose_mapping
+from spec_evidence.propose import propose_mapping
 
 SPEC = """\
 # Feature Specification: demo

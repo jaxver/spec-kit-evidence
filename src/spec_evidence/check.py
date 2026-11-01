@@ -14,8 +14,8 @@ from pathlib import Path
 
 import yaml
 
-from spec_trace.mapping import load_mapping
-from spec_trace.parser import feature_dir, parse_requirements
+from spec_evidence.mapping import load_mapping
+from spec_evidence.parser import feature_dir, parse_requirements
 
 
 @dataclass
@@ -97,7 +97,7 @@ def resolve_verifications(
                     if collect_pytest is not None:
                         collected = collect_pytest(repo_root)
                     elif suites_config is not None:
-                        from spec_trace.suites import collect_all, load_suites
+                        from spec_evidence.suites import collect_all, load_suites
 
                         collected = collect_all(
                             repo_root, load_suites(Path(suites_config))

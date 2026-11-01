@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from spec_trace.cli import main
+from spec_evidence.cli import main
 
 EXAMPLE_ROOT = Path(__file__).resolve().parents[1] / "examples"
 FEATURE = "001-widget-api"

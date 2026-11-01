@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-from spec_trace.suites import Suite, collect_all, default_suites, load_suites
+from spec_evidence.suites import Suite, collect_all, default_suites, load_suites
 
 CONFIG = f"""\
 suites:
@@ -20,7 +20,7 @@ suites:
 
 
 def write_config(tmp_path: Path, content: str = CONFIG) -> Path:
-    path = tmp_path / "spec-trace.suites.yaml"
+    path = tmp_path / "spec-evidence.suites.yaml"
     path.write_text(content)
     return path
 

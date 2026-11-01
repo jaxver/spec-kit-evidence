@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from spec_trace.check import check_feature
+from spec_evidence.check import check_feature
 
 SPEC = """\
 # Feature Specification: demo

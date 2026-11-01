@@ -4,7 +4,7 @@ scripts:
   sh: scripts/identities.sh
 ---
 
-# spectrace — does this spec have identities?
+# evidence — does this spec have identities?
 
 Answers one question: can anything key onto this spec at all?
 
@@ -39,7 +39,7 @@ $ARGUMENTS
 - Read-only, and that is load-bearing rather than incidental: this command is
   reachable from the `after_tasks` hook, so it must never write.
 - Exit code 1 means findings exist, or something the command needs is missing: the
-  `spec-trace` CLI, or a feature to check (no argument and no `.specify/feature.json`).
+  `spec-evidence` CLI, or a feature to check (no argument and no `.specify/feature.json`).
   The report is still complete. Exit code 2 is a usage error.
-- Configuration: `SPECTRACE_CLI` (explicit path to the `spec-trace` entry
-  point), `SPECTRACE_REPO_ROOT` (override the git top level).
+- Configuration: `SPEC_EVIDENCE_CLI` (explicit path to the `spec-evidence` entry
+  point), `SPEC_EVIDENCE_REPO_ROOT` (override the git top level).

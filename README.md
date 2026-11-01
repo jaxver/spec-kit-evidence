@@ -1,10 +1,42 @@
-# spec-trace
+# spec-kit-evidence
 
-Requirement-to-evidence traceability for [Spec Kit](https://github.com/github/spec-kit)
-features. For each requirement in `specs/<feature>/spec.md`, spec-trace reports which
-verification is mapped to it and what the CI results say about the commit under review.
+**Version:** 0.1.0 · **Provides:** 4 commands, 3 hooks
 
-**Status: experimental, v0.1.0.** Interfaces may change. Not published to PyPI.
+A [Spec Kit](https://github.com/github/spec-kit) extension that reports requirement-to-evidence
+traceability. For each requirement in `specs/<feature>/spec.md`, it reports which verification is
+mapped to it and what the CI results say about the commit under review.
+
+The Spec Kit commands (`/speckit.evidence.*`) are thin wrappers around a standalone CLI,
+`spec-evidence`, which is installed from this repository. Both ship together.
+
+**Status: experimental, v0.1.0.** Interfaces may change. Not published to PyPI or the Spec Kit catalog.
+
+## Install
+
+Requires Spec Kit `>=1.1.3` and Python 3.11+. Install the CLI, then the extension, from a checkout of this repository:
+
+```bash
+uv tool install .                       # puts `spec-evidence` on PATH
+cd /path/to/your/spec-kit-project
+specify extension add --dev /path/to/spec-kit-evidence
+```
+
+The wrappers look for the CLI in this order: `SPEC_EVIDENCE_CLI` (path to its entry point), `spec-evidence` on `PATH`, then `.venv/bin/spec-evidence` under `SPEC_EVIDENCE_DEV_CHECKOUT` or the extension's own directory. A missing CLI fails loudly and names what is missing; nothing is fetched. If the repository root contains `spec-evidence.suites.yaml`, the wrappers pass it as `--suites`.
+
+## Spec Kit commands and hooks
+
+| Command | What it does | Writes |
+|---|---|---|
+| `/speckit.evidence.identities` | Reports whether a spec carries keyed requirements and whether every ID it references is defined | no |
+| `/speckit.evidence.check` | Validates `trace.yaml`: test selectors must resolve to a collected pytest test or an xUnit source | no |
+| `/speckit.evidence.propose` | Generates a candidate `trace.yaml` from requirement IDs and test references colocated in the feature's own docs | only with `--write`, never over an existing file without `--force` |
+| `/speckit.evidence.report` | Merges the mapping with CI result artifacts into per-requirement evidence states | no |
+
+| Hook | Command | Optional |
+|---|---|---|
+| `after_tasks` | `identities` | no: a spec that reaches tasks with no keyed requirements has already broken the contract later stages rely on |
+| `before_implement` | `check` | no: cheap early warning that a mapped selector does not resolve |
+| `after_implement` | `propose` | **yes**: it is the one writing command, and a mandatory hook could regenerate a reviewed mapping |
 
 ## Why
 
@@ -23,11 +55,11 @@ requirements have an executable verification, and did it pass for the code under
 
 [DESIGN.md](DESIGN.md) records the full contract. These properties shape every command:
 
-1. **Read the real artifacts.** Requirement IDs (`FR-###`, `SC-###`, and acceptance scenarios `US<n>/AC<m>`) come from `specs/<feature>/spec.md`. spec-trace never edits spec files.
+1. **Read the real artifacts.** Requirement IDs (`FR-###`, `SC-###`, and acceptance scenarios `US<n>/AC<m>`) come from `specs/<feature>/spec.md`. spec-evidence never edits spec files.
 2. **Several verification kinds.** pytest, .NET xUnit, contract validators, UI journeys, and manual checks. A requirement may have several.
 3. **Agent-proposed mappings are never trusted blindly.** `propose` output is a candidate until a person reviews it and `check` confirms every selector resolves.
 4. **Consume CI results; pin them to commits.** A pass from yesterday is not proof for today's changes. Evidence from another commit is `STALE`, never `PASSED`.
-5. **No coverage inference.** A test reference alone never produces `PASSED`. A requirement with no mapping is `UNMAPPED`. spec-trace does not infer coverage from test names or text.
+5. **No coverage inference.** A test reference alone never produces `PASSED`. A requirement with no mapping is `UNMAPPED`. spec-evidence does not infer coverage from test names or text.
 
 ## Evidence states
 
@@ -46,26 +78,26 @@ A manual record marked `blocked` makes the requirement `BLOCKED`. Other manual r
 
 ## Install
 
-spec-trace needs Python 3.11 or later. From a checkout of this repository:
+spec-evidence needs Python 3.11 or later. From a checkout of this repository:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 ```
 
-`check` lists test IDs with the interpreter that runs `spec-trace`, so pytest must be importable there. The `dev` extra provides pytest and ruff. Without pytest, every pytest selector fails with `no such collected test`.
+`check` lists test IDs with the interpreter that runs `spec-evidence`, so pytest must be importable there. The `dev` extra provides pytest and ruff. Without pytest, every pytest selector fails with `no such collected test`.
 
-The package is not published to PyPI. The name `spec-trace` there belongs to a different project (see [Prior art](#prior-art)), so do not run `pip install spec-trace`.
+The package is not published to PyPI. The name `spec-evidence` there belongs to a different project (see [Prior art](#prior-art)), so do not run `pip install spec-evidence`.
 
 ## Quickstart
 
 `examples/` is a synthetic feature, `001-widget-api`, with a spec, a `trace.yaml`, and recorded CI results. With the virtualenv active (`. .venv/bin/activate`), run from the repository root:
 
 ```bash
-spec-trace --repo-root examples check 001-widget-api
-spec-trace --repo-root examples identities 001-widget-api
-spec-trace --repo-root examples report 001-widget-api --commit 1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d
-spec-trace --repo-root examples propose 001-widget-api
+spec-evidence --repo-root examples check 001-widget-api
+spec-evidence --repo-root examples identities 001-widget-api
+spec-evidence --repo-root examples report 001-widget-api --commit 1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d
+spec-evidence --repo-root examples propose 001-widget-api
 ```
 
 `check` and `identities` print `PASS` and exit 0. `report` at the example commit prints:
@@ -103,16 +135,12 @@ Each record in `extra-results.yaml` may carry its own `commit`; otherwise it tak
 
 | Command | What it does |
 |---|---|
-| `spec-trace check <feature>` | Validates requirement IDs and that mapped selectors resolve. Exits 1 on problems |
-| `spec-trace identities <feature>` | Checks that the spec carries keyed requirements and that every ID it references is defined |
-| `spec-trace report <feature> [--commit SHA]` | Merges `trace.yaml` with CI results into evidence states. Exits 0 once the states are computed |
-| `spec-trace propose <feature> [--write FILE] [--force]` | Prints a candidate `trace.yaml`. Writes a file only with `--write`, and never overwrites one without `--force` |
+| `spec-evidence check <feature>` | Validates requirement IDs and that mapped selectors resolve. Exits 1 on problems |
+| `spec-evidence identities <feature>` | Checks that the spec carries keyed requirements and that every ID it references is defined |
+| `spec-evidence report <feature> [--commit SHA]` | Merges `trace.yaml` with CI results into evidence states. Exits 0 once the states are computed |
+| `spec-evidence propose <feature> [--write FILE] [--force]` | Prints a candidate `trace.yaml`. Writes a file only with `--write`, and never overwrites one without `--force` |
 
 `--repo-root DIR` comes before the subcommand. `check`, `report`, and `propose` accept `--suites FILE`, a suite recipe for repositories whose tests live in several directories. Without it, pytest collects from the repository root. Exit code 2 means a usage or input error. `identities` reports an unknown feature as a problem and exits 1.
-
-## Spec Kit extension
-
-`extensions/spectrace/` wraps the CLI as four Spec Kit commands with three lifecycle hooks. Install steps and compatibility notes are in [`extensions/spectrace/README.md`](extensions/spectrace/README.md).
 
 ## Known limits
 
@@ -121,11 +149,14 @@ Each record in `extra-results.yaml` may carry its own `commit`; otherwise it tak
 - **Validators are checked for existence only, and only for path-like selectors.** When the first token of a validator selector contains `/`, its file must exist. A bare command name is never checked. Validators are never run.
 - **Commit SHAs match by prefix in either direction.** An artifact SHA that is a prefix of `--commit`, or the reverse, counts as the same commit. Use full 40-character SHAs in artifacts and `--commit`.
 - **`check` imports test modules.** Collection runs `pytest --collect-only`, so module-level code in test files runs. Test bodies do not run.
-- **Artifacts are trusted as written.** spec-trace does not verify who produced a JUnit, TRX, or YAML result.
+- **Artifacts are trusted as written.** spec-evidence does not verify who produced a JUnit, TRX, or YAML result.
 
-## Prior art
+## Related work
 
-[sminnee/spec-trace](https://github.com/sminnee/spec-trace) (MIT) is a different project with the same name. Its PyPI description says it checks `SPEC: path#keycode` references in test comments, reports orphaned references, and shows coverage gaps under `--warn`. It lists test running as a non-goal. It is published on PyPI as `spec-trace`. This project differs by reading CI results pinned to commits and reporting evidence states.
+Two earlier projects solve neighbouring problems. Neither is a base for this code, which shares under 5% of its lines with either, but both shaped the framing.
+
+- [sminnee/spec-trace](https://github.com/sminnee/spec-trace) (MIT) is a traceability lint: tests cite `SPEC: path#keycode`, and the tool fails on orphaned, malformed and duplicate references. Its non-goals include running tests and measuring coverage. It is published on PyPI as `spec-trace`, which is why this project has a different name. This project differs by reading CI results pinned to commits and reporting evidence states.
+- [Quratulain-bilal/spec-kit-trace](https://github.com/Quratulain-bilal/spec-kit-trace) (MIT) is a Spec Kit extension of four prompt commands (`/speckit.trace.build`, `gaps`, `orphans`, `report`) that build a requirement-to-test matrix from `spec.md` and the test suite. This project uses a different command namespace (`/speckit.evidence.*`), so both can be installed together. It differs by shipping a deterministic CLI and by consuming CI artifacts rather than matching IDs in test sources.
 
 ## Licence
 
