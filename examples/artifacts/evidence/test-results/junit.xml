@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+  <testsuite name="widgets-current" tests="2" failures="0" errors="0" skipped="1">
+    <properties>
+      <property name="commit" value="1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d"/>
+    </properties>
+    <testcase classname="tests.test_widgets" name="test_create_widget" file="tests/test_widgets.py"/>
+    <testcase classname="tests.test_widgets" name="test_export_widgets_as_csv" file="tests/test_widgets.py">
+      <skipped message="export service is not available in CI"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="widgets-previous" tests="1" failures="0" errors="0" skipped="0">
+    <properties>
+      <property name="commit" value="9f8e7d6c5b4a3928170f1e2d3c4b5a69788796a5"/>
+    </properties>
+    <testcase classname="tests.test_widgets" name="test_widget_names_are_unique" file="tests/test_widgets.py"/>
+  </testsuite>
+</testsuites>

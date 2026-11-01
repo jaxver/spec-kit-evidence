@@ -1,0 +1,22 @@
+requirements:
+  FR-001:
+    verifies:
+      - kind: pytest
+        selector: "tests/test_widgets.py::test_create_widget"
+  FR-002:
+    verifies:
+      - kind: pytest
+        selector: "tests/test_widgets.py::test_widget_names_are_unique"
+  FR-003:
+    verifies:
+      - kind: pytest
+        selector: "tests/test_widgets.py::test_export_widgets_as_csv"
+  FR-004:
+    verifies:
+      - kind: manual
+        selector: "audit-review"
+        note: "reviewed by hand against the release checklist"
+  US1/AC1:
+    verifies:
+      - kind: pytest
+        selector: "tests/test_widgets.py::test_create_widget"
