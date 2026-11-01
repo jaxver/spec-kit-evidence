@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spec-trace"
+version = "0.1.0"
+description = "Requirement-to-evidence traceability for Spec Kit features"
+license = "MIT"
+authors = [{ name = "jaxver" }]
+requires-python = ">=3.11"
+dependencies = ["pyyaml>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[project.urls]
+Repository = "https://github.com/jaxver/spec-trace"
+
+[project.scripts]
+spec-trace = "spec_trace.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spec_trace"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "extensions/spectrace/tests"]
