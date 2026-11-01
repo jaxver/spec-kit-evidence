@@ -1,0 +1,99 @@
+# spectrace — Spec Kit extension manifest (schema v1).
+#
+# Requirement-to-evidence traceability for the spec-driven loop: does every
+# requirement have executable verification, and does that verification still
+# answer for the code under review?
+#
+# Install verified against Spec Kit 1.1.3 (1.2.x is refused by the bound below). The loader's manifest contract
+# (specify_cli.extensions.ExtensionManifest) requires schema_version,
+# extension, requires, and provides; validates the id pattern, the
+# `speckit.<id>.<command>` naming rule, and that hooks name declared commands.
+schema_version: "1.0"
+
+extension:
+  id: "spectrace"
+  name: "spectrace — requirement-to-evidence traceability"
+  version: "0.1.0"
+  description: "Checks that specs carry keyed requirements, that every trace mapping resolves to a real test, and proposes a candidate mapping from the feature's own docs."
+  author: "jaxver"
+  license: "MIT"
+  category: "process"
+  # `read-write`, and that is the honest answer rather than the majority case:
+  # `identities` and `check` only read, but `propose --write` writes the
+  # candidate mapping. Declaring read-only would describe two of three commands.
+  effect: "read-write"
+
+requires:
+  speckit_version: ">=0.13.0,<1.2.0"
+  tools:
+    # The CLI this extension drives. Resolved by scripts/spectrace-lib.sh in a
+    # fixed documented order (SPECTRACE_CLI, then PATH, then the dev checkout);
+    # a missing CLI is reported, never fetched.
+    - name: "spec-trace"
+      version: ">=0.1.0"
+      required: true
+
+provides:
+  commands:
+    - name: "speckit.spectrace.identities"
+      file: "commands/identities.md"
+      description: "Report whether a spec carries keyed requirements (FR-/SC-/US-AC) and whether every ID it references is defined. Read-only."
+
+    - name: "speckit.spectrace.check"
+      file: "commands/check.md"
+      description: "Statically validate a feature's trace mapping: every requirement ID parses, every selector resolves to a real test or validator. Read-only."
+
+    - name: "speckit.spectrace.propose"
+      file: "commands/propose.md"
+      description: "Generate a candidate trace.yaml from requirement IDs and test references colocated in the feature docs. Writes nothing unless asked."
+
+    - name: "speckit.spectrace.report"
+      file: "commands/report.md"
+      description: "Merge a trace mapping with CI result artifacts into per-requirement evidence states, downgrading evidence from an earlier commit to STALE. Read-only."
+
+# Hook policy. Two of these are mandatory and both are read-only; the one
+# command that writes is deliberately optional. The reasoning is worth stating
+# because it is the difference between a tool people keep and a tool that
+# silently rewrites their reviewed work:
+#
+#   after_tasks      -> identities  (mandatory: a spec that reaches tasks with
+#                                    no keyed requirements has already broken
+#                                    the contract every later stage relies on)
+#   before_implement -> check       (mandatory: cheap early warning that a task
+#                                    cites a requirement with no test anywhere)
+#   after_implement  -> propose     (OPTIONAL, and it must stay optional: this is
+#                                    the writing command, and a mandatory hook
+#                                    with auto_execute_hooks enabled would
+#                                    regenerate the reviewed mapping on every
+#                                    lifecycle run, silently discarding review.)
+#
+# `propose` read-only-by-default is the second half of that guard: it refuses to
+# overwrite an existing mapping without --force, so even the optional hook
+# cannot clobber a reviewed file.
+hooks:
+  after_tasks:
+    command: "speckit.spectrace.identities"
+    optional: false
+    prompt: "Check this spec carries keyed requirements before implementation?"
+    description: "Report requirements with no identity, and references to IDs defined nowhere."
+    condition: null
+
+  before_implement:
+    command: "speckit.spectrace.check"
+    optional: false
+    prompt: "Check the trace mapping resolves before implementation?"
+    description: "Statically validate that every mapped selector names a real test."
+    condition: null
+
+  after_implement:
+    command: "speckit.spectrace.propose"
+    optional: true
+    prompt: "Propose a trace mapping from this feature's docs?"
+    description: "Offer a candidate trace.yaml; never overwrites a reviewed mapping."
+    condition: null
+
+tags:
+  - "requirements"
+  - "traceability"
+  - "testing"
+  - "verification"
