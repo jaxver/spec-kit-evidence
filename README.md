@@ -13,15 +13,25 @@ The Spec Kit commands (`/speckit.evidence.*`) are thin wrappers around a standal
 
 ## Install
 
-Requires Spec Kit `>=1.1.3` and Python 3.11+. Install the CLI, then the extension, from a checkout of this repository:
+Requires Spec Kit `>=1.1.3` and Python 3.11+. Two parts, both from a checkout of this repository:
 
-```bash
-uv tool install .                       # puts `spec-evidence` on PATH
-cd /path/to/your/spec-kit-project
-specify extension add --dev /path/to/spec-kit-evidence
-```
+1. **The CLI, in the same Python environment as your project's tests.** `check` lists test IDs with `pytest --collect-only` using the interpreter that runs `spec-evidence`, so that environment must be able to import pytest and your project. Do not use an isolated tool install (`uv tool install`, `pipx`): it has neither, and every pytest selector then fails with `no such collected test`.
 
-The wrappers look for the CLI in this order: `SPEC_EVIDENCE_CLI` (path to its entry point), `spec-evidence` on `PATH`, then `.venv/bin/spec-evidence` under `SPEC_EVIDENCE_DEV_CHECKOUT` or the extension's own directory. A missing CLI fails loudly and names what is missing; nothing is fetched. If the repository root contains `spec-evidence.suites.yaml`, the wrappers pass it as `--suites`.
+   ```bash
+   cd /path/to/your/spec-kit-project
+   . .venv/bin/activate                          # the environment your tests run in
+   pip install pytest /path/to/spec-kit-evidence
+   ```
+
+2. **The Spec Kit extension.**
+
+   ```bash
+   specify extension add --dev /path/to/spec-kit-evidence
+   ```
+
+The package is not published to PyPI, so install it from the checkout as above.
+
+The command wrappers look for the CLI in this order: `SPEC_EVIDENCE_CLI` (path to its entry point), `spec-evidence` on `PATH` (so activate the environment above before launching your agent), then `.venv/bin/spec-evidence` under `SPEC_EVIDENCE_DEV_CHECKOUT` or the extension's own directory. A missing CLI fails loudly and names what is missing; nothing is fetched. If the repository root contains `spec-evidence.suites.yaml`, the wrappers pass it as `--suites`.
 
 ## Spec Kit commands and hooks
 
@@ -76,22 +86,9 @@ A requirement with several verifications takes the most severe state in the orde
 
 A manual record marked `blocked` makes the requirement `BLOCKED`. Other manual records (`passed`, `failed`) appear in the report's detail text only. See [Known limits](#known-limits) for what that means for `failed`.
 
-## Install
-
-spec-evidence needs Python 3.11 or later. From a checkout of this repository:
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
-```
-
-`check` lists test IDs with the interpreter that runs `spec-evidence`, so pytest must be importable there. The `dev` extra provides pytest and ruff. Without pytest, every pytest selector fails with `no such collected test`.
-
-The package is not published to PyPI. The name `spec-evidence` there belongs to a different project (see [Prior art](#prior-art)), so do not run `pip install spec-evidence`.
-
 ## Quickstart
 
-`examples/` is a synthetic feature, `001-widget-api`, with a spec, a `trace.yaml`, and recorded CI results. With the virtualenv active (`. .venv/bin/activate`), run from the repository root:
+`examples/` is a synthetic feature, `001-widget-api`, with a spec, a `trace.yaml`, and recorded CI results. To try it without a Spec Kit project, from this repository: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`, activate the environment, then run from the repository root:
 
 ```bash
 spec-evidence --repo-root examples check 001-widget-api
