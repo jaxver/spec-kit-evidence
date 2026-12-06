@@ -14,7 +14,7 @@ from pathlib import Path
 from spec_evidence.parser import feature_dir, parse_requirements
 
 # ID-shaped tokens anywhere in prose: FR-###, SC-###, US<n>/AC<m>.
-_ID_TOKEN_RE = re.compile(r"\bFR-\d+\b|\bSC-\d+\b|\bUS\d+/AC\d+\b")
+_ID_TOKEN_RE = re.compile(r"\bFR-\d+[a-z]?\b|\bSC-\d+[a-z]?\b|\bUS\d+/AC\d+\b")
 
 
 @dataclass

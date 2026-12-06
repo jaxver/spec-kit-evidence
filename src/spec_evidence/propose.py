@@ -16,7 +16,7 @@ from pathlib import Path
 from spec_evidence.mapping import Verification
 from spec_evidence.parser import feature_dir, parse_requirements
 
-_ID_TOKEN_RE = re.compile(r"\bFR-\d+\b|\bSC-\d+\b|\bUS\d+/AC\d+\b")
+_ID_TOKEN_RE = re.compile(r"\bFR-\d+[a-z]?\b|\bSC-\d+[a-z]?\b|\bUS\d+/AC\d+\b")
 _PYTEST_REF_RE = re.compile(
     r"([A-Za-z0-9_./-]*\btests?/[A-Za-z0-9_./-]+\.py(?:::[A-Za-z0-9_.\[\]-]+)?)"
 )

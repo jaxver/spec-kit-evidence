@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from spec_evidence.parser import parse_requirements
+from spec_evidence.parser import is_valid_requirement_id, parse_requirements
 
 FIXTURE = Path(__file__).parent / "fixtures" / "spec-forms.md"
 
@@ -153,3 +153,13 @@ def test_bulleted_given_scenarios_are_numbered_by_position(tmp_path):
     reqs = parse_requirements(spec)
     assert [r.requirement_id for r in reqs] == ["US1/AC1", "US1/AC2", "US1/AC3"]
     assert "elapsed time" in reqs[0].text
+
+
+def test_letter_suffixed_requirement_ids(tmp_path):
+    spec = tmp_path / "spec.md"
+    spec.write_text("- **FR-009a**: Required behavior.\n- SC-002b: Success criterion.\n")
+    assert [r.requirement_id for r in parse_requirements(spec)] == ["FR-009a", "SC-002b"]
+    assert is_valid_requirement_id("FR-009a")
+    assert is_valid_requirement_id("SC-002b")
+    assert not is_valid_requirement_id("FR-009ab")
+    assert not is_valid_requirement_id("FR-009A")

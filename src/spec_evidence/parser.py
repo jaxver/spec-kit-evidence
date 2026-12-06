@@ -3,7 +3,8 @@
 Contract (DESIGN.md, property 1): tolerate the existing free-form spec style —
 headings, tables, bullet lists. No spec rewriting is ever required.
 
-Identifiers: ``FR-###``, ``SC-###``, and acceptance scenarios ``US<n>/AC<m>``.
+Identifiers: ``FR-###`` and ``SC-###`` (optionally with one lowercase suffix),
+and acceptance scenarios ``US<n>/AC<m>``.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from pathlib import Path
 # requirement text. Prose mentions ("see FR-022 in another spec", "FR-015 (option B)",
 # "the threshold in SC-009") never start a line this way.
 _DEFINITION_RE = re.compile(
-    r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?(?:\*\*)?(FR-\d+|SC-\d+)(?:\*\*)?\s*[:\-–—]\s*(.*)$"
+    r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?(?:\*\*)?(FR-\d+[a-z]?|SC-\d+[a-z]?)(?:\*\*)?\s*[:\-–—]\s*(.*)$"
 )
 _USER_STORY_RE = re.compile(r"^#+\s*User Story\b\s*(\d+)?", re.IGNORECASE)
 # Marker forms seen in the wild: "**Acceptance Scenarios**:",
@@ -116,7 +117,7 @@ def feature_dir(repo_root: Path, feature: str) -> Path:
         raise FileNotFoundError(f"unknown feature directory: {path}")
     return path
 
-_REQUIREMENT_ID_RE = re.compile(r"^(?:FR-\d+|SC-\d+|US\d+/AC\d+)$")
+_REQUIREMENT_ID_RE = re.compile(r"^(?:FR-\d+[a-z]?|SC-\d+[a-z]?|US\d+/AC\d+)$")
 
 
 def is_valid_requirement_id(requirement_id: str) -> bool:

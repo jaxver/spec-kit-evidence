@@ -6,8 +6,8 @@ Companion to README.md. Records the contract the implementation follows.
 
 ### Requirement identifiers (parsed from `specs/<feature>/spec.md`)
 
-- `FR-###` functional requirements
-- `SC-###` success criteria
+- `FR-###` functional requirements, optionally with one lowercase suffix (`FR-009a`)
+- `SC-###` success criteria, optionally with one lowercase suffix (`SC-002b`)
 - `US<n>/AC<m>` acceptance scenarios inside user stories
 - Requirement text is captured with the ID for report rendering.
 
