@@ -80,6 +80,23 @@ def test_missing_cli_fails_loudly_naming_the_tool(repo: Path, tmp_path: Path):
     assert "spec-evidence is not installed" in result.stderr
 
 
+def test_evidence_lib_handles_bare_argv0_and_unset_dev_checkout(tmp_path: Path):
+    """Sourcing evidence-lib.sh with bare $0 and empty/unset DEV_CHECKOUT fails cleanly."""
+    lib = tmp_path / "ext" / "scripts" / "evidence-lib.sh"
+    lib.parent.mkdir(parents=True)
+    shutil.copy2(SCRIPTS / "evidence-lib.sh", lib)
+    result = subprocess.run(
+        ["/bin/sh", "-c", 'set -eu; . "$1"; evidence_resolve_cli', "identities.sh", str(lib)],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        env={"PATH": "/nonexistent"},
+        check=False,
+    )
+    assert result.returncode == 1
+    assert "spec-evidence is not installed" in result.stderr
+
+
 def test_evidence_cli_must_be_executable(repo: Path):
     result = _run(
         "identities.sh",

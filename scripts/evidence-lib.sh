@@ -37,19 +37,32 @@ evidence_resolve_cli() {
 		return 0
 	fi
 
+	if [ -n "${SPEC_EVIDENCE_DEV_CHECKOUT:-}" ]; then
+		_candidate="$SPEC_EVIDENCE_DEV_CHECKOUT/.venv/bin/spec-evidence"
+		if [ -x "$_candidate" ]; then
+			_evidence_cli_resolved="$_candidate"
+			return 0
+		fi
+	fi
+
 	# A venv inside this extension's own source tree, so an installed-from-source
 	# copy is usable before the CLI is published anywhere. Resolved relative to
 	# this script, never to a hardcoded developer path: the extension is meant to
 	# be installable by anyone. Only consulted if the tool is not on PATH.
-	_evidence_ext_root="$(CDPATH='' cd -- "${0%/*}/.." && pwd)"
-	for _candidate in \
-		"${SPEC_EVIDENCE_DEV_CHECKOUT:-}/.venv/bin/spec-evidence" \
-		"$_evidence_ext_root/.venv/bin/spec-evidence"; do
-		if [ -n "$_candidate" ] && [ -x "$_candidate" ]; then
+	_evidence_dir="${_evidence_self_dir:-}"
+	if [ -z "$_evidence_dir" ]; then
+		_evidence_dir="${0%/*}"
+		if [ "$_evidence_dir" = "$0" ]; then
+			_evidence_dir='.'
+		fi
+	fi
+	if _evidence_ext_root="$(CDPATH='' cd -- "$_evidence_dir/.." 2>/dev/null && pwd)"; then
+		_candidate="$_evidence_ext_root/.venv/bin/spec-evidence"
+		if [ -x "$_candidate" ]; then
 			_evidence_cli_resolved="$_candidate"
 			return 0
 		fi
-	done
+	fi
 
 	evidence_fail "spec-evidence is not installed: put it on PATH, or set SPEC_EVIDENCE_CLI to its entry point"
 }
