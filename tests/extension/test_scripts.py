@@ -8,6 +8,7 @@ feature the way Spec Kit records it, and cannot write a mapping by accident.
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -17,7 +18,13 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "scripts"
 
 
-def _run(script: str, *args: str, cwd: Path, env: dict[str, str] | None = None):
+def _run(
+    script: str,
+    *args: str,
+    cwd: Path,
+    env: dict[str, str] | None = None,
+    scripts_dir: Path = SCRIPTS,
+):
     base = {
         k: v
         for k, v in os.environ.items()
@@ -27,7 +34,7 @@ def _run(script: str, *args: str, cwd: Path, env: dict[str, str] | None = None):
     if env:
         base.update(env)
     return subprocess.run(
-        [str(SCRIPTS / script), *args],
+        [str(scripts_dir / script), *args],
         cwd=cwd,
         capture_output=True,
         text=True,
@@ -53,9 +60,22 @@ def repo(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_missing_cli_fails_loudly_naming_the_tool(repo: Path):
+def test_missing_cli_fails_loudly_naming_the_tool(repo: Path, tmp_path: Path):
     """A missing dependency is reported, never a silent success."""
-    result = _run("identities.sh", "001-demo", cwd=repo, env={"PATH": "/nonexistent"})
+    ext_scripts = tmp_path / "ext" / "scripts"
+    ext_scripts.mkdir(parents=True)
+    for src in SCRIPTS.iterdir():
+        if src.is_file():
+            dst = ext_scripts / src.name
+            shutil.copy2(src, dst)
+            dst.chmod(0o755)
+    result = _run(
+        "identities.sh",
+        "001-demo",
+        cwd=repo,
+        env={"PATH": "/nonexistent"},
+        scripts_dir=ext_scripts,
+    )
     assert result.returncode == 1
     assert "spec-evidence is not installed" in result.stderr
 
