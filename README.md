@@ -1,5 +1,9 @@
 # spec-kit-evidence
 
+[![CI](https://github.com/jaxver/spec-kit-evidence/actions/workflows/ci.yml/badge.svg)](https://github.com/jaxver/spec-kit-evidence/actions/workflows/ci.yml)
+
+Part of [agentic-dev-stack](https://github.com/jaxver/agentic-dev-stack).
+
 **Version:** 0.1.0 · **Provides:** 4 commands, 3 hooks
 
 A [Spec Kit](https://github.com/github/spec-kit) extension that reports requirement-to-evidence
@@ -154,6 +158,12 @@ Two earlier projects solve neighbouring problems. Neither is a base for this cod
 
 - [sminnee/spec-trace](https://github.com/sminnee/spec-trace) (MIT) is a traceability lint: tests cite `SPEC: path#keycode`, and the tool fails on orphaned, malformed and duplicate references. Its non-goals include running tests and measuring coverage. It is published on PyPI as `spec-trace`, which is why this project has a different name. This project differs by reading CI results pinned to commits and reporting evidence states.
 - [Quratulain-bilal/spec-kit-trace](https://github.com/Quratulain-bilal/spec-kit-trace) (MIT) is a Spec Kit extension of four prompt commands (`/speckit.trace.build`, `gaps`, `orphans`, `report`) that build a requirement-to-test matrix from `spec.md` and the test suite. This project uses a different command namespace (`/speckit.evidence.*`), so both can be installed together. It differs by shipping a deterministic CLI and by consuming CI artifacts rather than matching IDs in test sources.
+
+## Related
+
+- [agentic-dev-stack](https://github.com/jaxver/agentic-dev-stack)
+- [test-audit](https://github.com/jaxver/test-audit)
+- [agent-guardrails](https://github.com/jaxver/agent-guardrails)
 
 ## Licence
 

@@ -15,7 +15,9 @@ dependencies = ["pyyaml>=6.0"]
 dev = ["pytest>=8.0", "ruff>=0.5"]
 
 [project.urls]
+Homepage = "https://github.com/jaxver/agentic-dev-stack"
 Repository = "https://github.com/jaxver/spec-kit-evidence"
+Issues = "https://github.com/jaxver/spec-kit-evidence/issues"
 
 [project.scripts]
 spec-evidence = "spec_evidence.cli:main"
